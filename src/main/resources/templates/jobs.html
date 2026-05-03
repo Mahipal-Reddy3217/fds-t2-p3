@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Browse Jobs - Job Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-5">
+    <h2 class="mb-4">Browse Jobs</h2>
+    
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form action="/jobs" method="get" class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <input type="text" name="keyword" class="form-control" placeholder="Job Title or Keyword">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="location" class="form-control" placeholder="Location">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="skills" class="form-control" placeholder="Skills">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div th:if="${jobs.empty}" class="alert alert-info">No jobs found matching your criteria.</div>
+            
+            <div th:each="job : ${jobs}" class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title text-primary mb-1" th:text="${job.title}">Job Title</h4>
+                        <span class="badge bg-secondary" th:text="${#dates.format(job.postedDate, 'dd-MMM-yyyy')}">Date</span>
+                    </div>
+                    <h6 class="card-subtitle mb-3 text-muted" th:text="${job.company} + ' - ' + ${job.location}">Company - Location</h6>
+                    <p class="card-text text-truncate" style="max-width: 800px;" th:text="${job.description}">Description...</p>
+                    <div class="mt-2">
+                        <span class="badge bg-info text-dark me-1" th:if="${job.skills}" th:text="'Skills: ' + ${job.skills}">Skills</span>
+                        <span class="badge bg-success me-1" th:if="${job.salary}" th:text="${job.salary}">Salary</span>
+                    </div>
+                    <div class="mt-3 text-end">
+                        <a th:href="@{/employer/applications/{id}(id=${job.id})}" class="btn btn-outline-info me-2" sec:authorize="hasRole('EMPLOYER')">View Applications</a>
+                        <a th:href="@{/job/{id}(id=${job.id})}" class="btn btn-primary">View Details & Apply</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

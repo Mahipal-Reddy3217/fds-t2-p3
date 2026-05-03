@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Job Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h3 class="text-center mb-4">Login to Your Account</h3>
+                    
+                    <div th:if="${param.error}" class="alert alert-danger">
+                        Invalid username and password.
+                    </div>
+                    <div th:if="${param.logout}" class="alert alert-success">
+                        You have been logged out.
+                    </div>
+                    <div th:if="${param.registered}" class="alert alert-success">
+                        Registration successful. Please login.
+                    </div>
+
+                    <!-- Role Tabs -->
+                    <ul class="nav nav-pills nav-justified mb-4" id="loginTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active fw-bold" id="student-tab" data-bs-toggle="pill" data-bs-target="#student" type="button" role="tab">Student</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold" id="employer-tab" data-bs-toggle="pill" data-bs-target="#employer" type="button" role="tab">Employer</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link text-danger fw-bold" id="admin-tab" data-bs-toggle="pill" data-bs-target="#admin" type="button" role="tab">Admin</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="loginTabContent">
+                        <!-- Student Login Form -->
+                        <div class="tab-pane fade show active" id="student" role="tabpanel">
+                            <form th:action="@{/login}" method="post">
+                                <input type="hidden" name="loginRole" value="STUDENT">
+                                <div class="mb-3">
+                                    <label for="student-username" class="form-label">Student Username</label>
+                                    <input type="text" class="form-control" id="student-username" name="username" required autofocus>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="student-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="student-password" name="password" required>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">Login as Student</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Employer Login Form -->
+                        <div class="tab-pane fade" id="employer" role="tabpanel">
+                            <form th:action="@{/login}" method="post">
+                                <input type="hidden" name="loginRole" value="EMPLOYER">
+                                <div class="mb-3">
+                                    <label for="employer-username" class="form-label">Employer Username</label>
+                                    <input type="text" class="form-control" id="employer-username" name="username" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="employer-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="employer-password" name="password" required>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-success">Login as Employer</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Admin Login Form -->
+                        <div class="tab-pane fade" id="admin" role="tabpanel">
+                            <form th:action="@{/login}" method="post">
+                                <input type="hidden" name="loginRole" value="ADMIN">
+                                <div class="mb-3">
+                                    <label for="admin-username" class="form-label">Admin Username</label>
+                                    <input type="text" class="form-control" id="admin-username" name="username" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="admin-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="admin-password" name="password" required>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-danger">Login as Admin</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4 border-top pt-3">
+                        <p>Don't have an account? <a href="/register">Register here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

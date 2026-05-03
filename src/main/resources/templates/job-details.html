@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Job Details - Job Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-5">
+    <div th:if="${param.error}" class="alert alert-danger" th:text="${param.error}"></div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-5">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="card-title text-primary" th:text="${job.title}">Job Title</h2>
+                        <span class="text-muted" th:text="'Posted on ' + ${#dates.format(job.postedDate, 'dd-MMM-yyyy')}">Date</span>
+                    </div>
+                    
+                    <h5 class="text-secondary mb-4" th:text="${job.company} + ' | ' + ${job.location}">Company | Location</h5>
+                    
+                    <div class="mb-4">
+                        <span class="badge bg-success fs-6 me-2" th:if="${job.salary}" th:text="${job.salary}">Salary</span>
+                        <span class="badge bg-info text-dark fs-6" th:if="${job.skills}" th:text="${job.skills}">Skills</span>
+                    </div>
+                    
+                    <h5 class="mt-4 border-bottom pb-2">Job Description</h5>
+                    <p class="card-text mt-3" style="white-space: pre-wrap;" th:text="${job.description}">Detailed description...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+                <div class="card-body p-4 text-center">
+                    <h4 class="mb-4">Interested in this job?</h4>
+                    
+                    <div sec:authorize="!isAuthenticated()">
+                        <p>You need to be logged in as a student to apply.</p>
+                        <a href="/login" class="btn btn-primary w-100 mb-2">Login to Apply</a>
+                    </div>
+                    
+                    <div sec:authorize="hasRole('EMPLOYER')">
+                        <div th:if="${#authentication.principal.user.id == job.employer.id}">
+                            <p class="text-muted">This is your job posting.</p>
+                            <a th:href="@{/employer/applications/{id}(id=${job.id})}" class="btn btn-info w-100 mb-2">View Applications</a>
+                            <form th:action="@{/employer/job/delete/{id}(id=${job.id})}" method="post">
+                                <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to delete this job?')">Delete Job</button>
+                            </form>
+                        </div>
+                        <div th:unless="${#authentication.principal.user.id == job.employer.id}">
+                            <p class="text-warning">You are logged in as an employer. Only students can apply.</p>
+                        </div>
+                    </div>
+                    
+                    <div sec:authorize="hasRole('STUDENT')">
+                        <form th:action="@{/student/apply/{id}(id=${job.id})}" method="post" enctype="multipart/form-data">
+                            <div class="mb-3 text-start">
+                                <label for="resume" class="form-label">Upload Resume (PDF/DOC) - Optional if already uploaded</label>
+                                <input class="form-control" type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100 btn-lg">Apply Now</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
